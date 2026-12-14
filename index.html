@@ -113,20 +113,30 @@
     }
 
     function getSortRank(filename) {
-      const idx = preferredOrder.findIndex(
-        name => name.toLowerCase() === filename.toLowerCase()
-      );
+      const normalized = filename.trim().toLowerCase();
+      const idx = preferredOrder.findIndex(name => name.trim().toLowerCase() === normalized);
       return idx === -1 ? preferredOrder.length : idx;
     }
 
-    fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`)
-      .then(response => response.json())
+    fetch(`https://api.github.com/repos/${owner}/${repo}/contents/?t=${Date.now()}`, {
+      cache: 'no-store'
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`GitHub API error: ${response.status}`);
+        }
+        return response.json();
+      })
       .then(files => {
+        if (!Array.isArray(files)) {
+          throw new Error('Unexpected response format from GitHub API');
+        }
+
         const list = document.getElementById('tutorial-list');
         list.innerHTML = '';
 
         files
-          .filter(file => file.name.endsWith('.html') && file.name !== 'index.html')
+          .filter(file => file.type === 'file' && /\.html$/i.test(file.name) && file.name.toLowerCase() !== 'index.html')
           .sort((a, b) => {
             const rankDiff = getSortRank(a.name) - getSortRank(b.name);
             return rankDiff !== 0 ? rankDiff : a.name.localeCompare(b.name);
@@ -135,16 +145,28 @@
             const cleanTitle = formatTitle(file.name);
             const desc = descriptions[file.name.toLowerCase()] || '';
             const li = document.createElement('li');
-            li.innerHTML = `
-              <a href="${file.name}">
-                <span class="tutorial-title">${cleanTitle}</span>
-                ${desc ? `<span class="tutorial-desc">${desc}</span>` : ''}
-              </a>
-            `;
+
+            const link = document.createElement('a');
+            link.href = `${file.name}?from=index`;
+
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'tutorial-title';
+            titleSpan.textContent = cleanTitle;
+            link.appendChild(titleSpan);
+
+            if (desc) {
+              const descSpan = document.createElement('span');
+              descSpan.className = 'tutorial-desc';
+              descSpan.textContent = desc;
+              link.appendChild(descSpan);
+            }
+
+            li.appendChild(link);
             list.appendChild(li);
           });
       })
-      .catch(() => {
+      .catch(err => {
+        console.error(err);
         document.getElementById('tutorial-list').innerHTML =
           '<li>Unable to load tutorials right now.</li>';
       });
