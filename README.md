@@ -2,4 +2,4 @@
 
 Explore the interactive statistics tutorials here:
 
-**[https://lagnajitab.github.io/interactive-statistics-tutorials/](https://lagnajitab.github.io/interactive-statistics-tutorials/)**
+**[https://lagnajitab.github.io/design-of-experiments-interactive/](https://lagnajitab.github.io/design-of-experiments-interactive/)**
