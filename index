@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Statistics Tutorials</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 700px;
+      margin: 60px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #24292f;
+    }
+    h1 {
+      border-bottom: 1px solid #d0d7de;
+      padding-bottom: 10px;
+    }
+    .tutorial-list {
+      list-style: none;
+      padding: 0;
+    }
+    .tutorial-list li {
+      margin: 16px 0;
+    }
+    .tutorial-list a {
+      display: block;
+      padding: 16px 20px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #0969da;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .tutorial-list a:hover {
+      background-color: #f6f8fa;
+      border-color: #0969da;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Interactive Statistics Tutorials</h1>
+  <p>Select a tutorial below to launch the interactive module:</p>
+
+  <ul class="tutorial-list" id="tutorial-list">
+    <li>Loading tutorials...</li>
+  </ul>
+
+  <script>
+    const owner = 'lagnajitab';
+    const repo = 'interactive-statistics-tutorials';
+
+    fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`)
+      .then(response => response.json())
+      .then(files => {
+        const list = document.getElementById('tutorial-list');
+        list.innerHTML = '';
+
+        files
+          .filter(file => file.name.endsWith('.html') && file.name !== 'index.html')
+          .forEach(file => {
+            // Converts "One_Way_ANOVA_interactive.html" -> "One Way ANOVA interactive"
+            const cleanTitle = file.name
+              .replace(/\.html$/i, '')
+              .replace(/[_-]+/g, ' ');
+
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="${file.name}">${cleanTitle}</a>`;
+            list.appendChild(li);
+          });
+      })
+      .catch(() => {
+        document.getElementById('tutorial-list').innerHTML =
+          '<li>Unable to load tutorials right now.</li>';
+      });
+  </script>
+
+</body>
+</html>
