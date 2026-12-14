@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interactive Statistics Tutorials</title>
+  <title>Design of Experiments — Interactive Tutorials</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -30,29 +30,94 @@
       border: 1px solid #d0d7de;
       border-radius: 8px;
       text-decoration: none;
-      color: #0969da;
-      font-weight: 600;
-      font-size: 1.1rem;
       transition: background-color 0.15s, border-color 0.15s;
     }
     .tutorial-list a:hover {
       background-color: #f6f8fa;
       border-color: #0969da;
     }
+    .tutorial-title {
+      display: block;
+      color: #0969da;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .tutorial-desc {
+      display: block;
+      color: #57606a;
+      font-size: 0.92rem;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #d0d7de;
+      font-size: 0.9rem;
+      color: #57606a;
+    }
+    footer a {
+      color: #0969da;
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
 
-  <h1>Interactive Statistics Tutorials</h1>
+  <h1>Design of Experiments — Interactive Tutorials</h1>
   <p>Select a tutorial below to launch the interactive module:</p>
 
   <ul class="tutorial-list" id="tutorial-list">
     <li>Loading tutorials...</li>
   </ul>
 
+  <footer>
+    <a href="https://github.com/lagnajitab/design-of-experiments-interactive" target="_blank" rel="noopener noreferrer">
+      View source on GitHub →
+    </a>
+  </footer>
+
   <script>
     const owner = 'lagnajitab';
-    const repo = 'interactive-statistics-tutorials';
+    const repo = 'design-of-experiments-interactive';
+
+    const preferredOrder = [
+      'One_Way_ANOVA_interactive.html',
+      'Two_way_ANOVA_interactive.html',
+      'Fractional_Factorial_Tutorial.html'
+    ];
+
+    const descriptions = {
+      'one_way_anova_interactive.html': 'Explore between-group vs. within-group variance, F-statistics, and treatment effects.',
+      'two_way_anova_interactive.html': 'Visualize main effects, interaction plots, and variance decomposition across two factors.',
+      'fractional_factorial_tutorial.html': 'Investigate design resolution, defining relations, and aliasing in 2^(k-p) experiments.'
+    };
+
+    function formatTitle(filename) {
+      return filename
+        .replace(/\.html$/i, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b(interactive|tutorials?)\b/gi, '')
+        .trim()
+        .split(/\s+/)
+        .map(word =>
+          word.toUpperCase() === 'ANOVA'
+            ? 'ANOVA'
+            : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join(' ')
+        .replace(/\b(One|Two|Three)\s+Way\b/gi, '$1-Way');
+    }
+
+    function getSortRank(filename) {
+      const idx = preferredOrder.findIndex(
+        name => name.toLowerCase() === filename.toLowerCase()
+      );
+      return idx === -1 ? preferredOrder.length : idx;
+    }
 
     fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`)
       .then(response => response.json())
@@ -62,14 +127,20 @@
 
         files
           .filter(file => file.name.endsWith('.html') && file.name !== 'index.html')
+          .sort((a, b) => {
+            const rankDiff = getSortRank(a.name) - getSortRank(b.name);
+            return rankDiff !== 0 ? rankDiff : a.name.localeCompare(b.name);
+          })
           .forEach(file => {
-            // Converts "One_Way_ANOVA_interactive.html" -> "One Way ANOVA interactive"
-            const cleanTitle = file.name
-              .replace(/\.html$/i, '')
-              .replace(/[_-]+/g, ' ');
-
+            const cleanTitle = formatTitle(file.name);
+            const desc = descriptions[file.name.toLowerCase()] || '';
             const li = document.createElement('li');
-            li.innerHTML = `<a href="${file.name}">${cleanTitle}</a>`;
+            li.innerHTML = `
+              <a href="${file.name}">
+                <span class="tutorial-title">${cleanTitle}</span>
+                ${desc ? `<span class="tutorial-desc">${desc}</span>` : ''}
+              </a>
+            `;
             list.appendChild(li);
           });
       })
